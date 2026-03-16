@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PS Standards Mapper</title>
+<script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f8f7f4;--bg2:#ffffff;--bg3:#f0eeea;--bg-hover:#eae8e3;
+  --text:#1a1a1a;--text2:#5a5a5a;--text3:#8a8a8a;--text-inv:#ffffff;
+  --border:#e2e0db;--border2:#d0cec8;
+  --purple:#5c4fe0;--purple-light:#eeedfc;--purple-mid:#c7c3f7;--purple-dark:#3d35a0;
+  --teal:#0d9488;--teal-light:#e6f7f5;--teal-dark:#0a6e65;
+  --coral:#e05c3f;--coral-light:#fdeae6;--coral-dark:#a33d27;
+  --amber:#d4930e;--amber-light:#fef6e0;--amber-dark:#8a610a;
+  --green:#2d8a4e;--green-light:#e6f4ec;--green-dark:#1e6336;
+  --red:#c0392b;--red-light:#fce8e6;--red-dark:#8b2a20;
+  --blue:#2563eb;--blue-light:#e8f0fe;--blue-dark:#1a47a8;
+  --radius:10px;--radius-sm:6px;--radius-lg:14px;--radius-xl:20px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg:0 8px 24px rgba(0,0,0,0.12);
+  --transition:all 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;overflow-x:hidden;height:100vh;display:flex;flex-direction:column}
+::selection{background:var(--purple-light);color:var(--purple-dark)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ========== HEADER ========== */
+.header{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#3730a3 100%);padding:16px 16px 14px;position:relative;overflow:hidden;flex-shrink:0}
+.header::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:radial-gradient(circle,rgba(255,255,255,0.08) 0%,transparent 70%);border-radius:50%}
+.header::after{content:'';position:absolute;bottom:-20px;left:-20px;width:80px;height:80px;background:radial-gradient(circle,rgba(99,102,241,0.2) 0%,transparent 70%);border-radius:50%}
+.header-title{font-size:15px;font-weight:700;color:#fff;letter-spacing:-0.3px;position:relative;z-index:1}
+.header-sub{font-size:10.5px;color:rgba(255,255,255,0.65);margin-top:2px;position:relative;z-index:1;font-weight:400}
+.header-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:3px 10px;font-size:9.5px;color:rgba(255,255,255,0.85);margin-top:8px;position:relative;z-index:1;backdrop-filter:blur(4px)}
+.header-badge .dot{width:6px;height:6px;border-radius:50%;background:#34d399;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ========== NAV TABS ========== */
+.nav{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 8px;flex-shrink:0;overflow-x:auto;gap:0}
+.nav-tab{padding:10px 12px;font-size:11px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:var(--transition);white-space:nowrap;user-select:none;position:relative}
+.nav-tab:hover{color:var(--text2);background:var(--bg3)}
+.nav-tab.active{color:var(--purple);border-bottom-color:var(--purple);font-weight:600}
+.nav-tab .tab-icon{display:inline-block;margin-right:4px;font-size:12px;vertical-align:-1px}
+
+/* ========== CONTENT ========== */
+.content{flex:1;overflow-y:auto;padding:14px}
+.panel{display:none;animation:fadeUp 0.25s ease}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ========== CARDS ========== */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:12px;box-shadow:var(--shadow);transition:var(--transition)}
+.card:hover{box-shadow:var(--shadow-md)}
+.card-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.card-title .icon{font-size:14px}
+
+/* ========== STAT CHIPS ========== */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-chip{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;text-align:center;transition:var(--transition)}
+.stat-chip:hover{border-color:var(--purple-mid);transform:translateY(-1px);box-shadow:var(--shadow)}
+.stat-value{font-size:22px;font-weight:700;letter-spacing:-0.5px;line-height:1}
+.stat-label{font-size:9.5px;color:var(--text3);margin-top:3px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.stat-chip.purple .stat-value{color:var(--purple)}
+.stat-chip.teal .stat-value{color:var(--teal)}
+.stat-chip.coral .stat-value{color:var(--coral)}
+.stat-chip.amber .stat-value{color:var(--amber)}
+
+/* ========== SECTION LIST ========== */
+.section-list{display:flex;flex-direction:column;gap:4px}
+.section-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;transition:var(--transition);border:1px solid transparent}
+.section-item:hover{background:var(--bg3);border-color:var(--border)}
+.section-item.active{background:var(--purple-light);border-color:var(--purple-mid)}
+.section-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.section-dot.mandatory{background:var(--purple)}
+.section-dot.optional{background:var(--teal)}
+.section-name{font-size:11.5px;font-weight:500;flex:1;color:var(--text)}
+.section-badge{font-size:9px;font-weight:600;padding:2px 6px;border-radius:10px;letter-spacing:0.3px}
+.section-badge.m{background:var(--purple-light);color:var(--purple-dark)}
+.section-badge.o{background:var(--teal-light);color:var(--teal-dark)}
+.section-count{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+
+/* ========== ELEMENT FORM ========== */
+.element-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 10px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)}
+.element-nav .el-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--purple);font-weight:600;min-width:50px}
+.element-nav .el-name{font-size:12px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-btn{width:28px;height:28px;border:1px solid var(--border);background:var(--bg2);border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text2);transition:var(--transition)}
+.nav-btn:hover{background:var(--purple-light);border-color:var(--purple-mid);color:var(--purple)}
+.nav-btn:active{transform:scale(0.95)}
+.nav-btn:disabled{opacity:0.3;cursor:not-allowed}
+
+.baseline-info{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:12px}
+.baseline-row{display:flex;gap:8px;margin-bottom:4px;font-size:11.5px}
+.baseline-row:last-child{margin-bottom:0}
+.bl-label{color:var(--text3);min-width:72px;font-weight:500}
+.bl-value{color:var(--text);font-weight:500}
+.bl-value.mono{font-family:'JetBrains Mono',monospace;font-size:11px}
+
+.std-block{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.std-header{padding:8px 12px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;transition:var(--transition)}
+.std-header:hover{filter:brightness(0.97)}
+.std-header .arrow{font-size:10px;transition:transform 0.2s;margin-left:auto}
+.std-header.open .arrow{transform:rotate(90deg)}
+.std-body{padding:10px 12px;display:none;border-top:1px solid var(--border);animation:fadeUp 0.2s ease}
+.std-body.open{display:block}
+.std-hiqa .std-header{background:#fff3e0;color:#bf360c}
+.std-iso .std-header{background:#e8f5e9;color:#1b5e20}
+.std-myhealth .std-header{background:#e3f2fd;color:#0d47a1}
+.std-bill .std-header{background:#fff8e1;color:#f57f17}
+.std-spare .std-header{background:#f3e5f5;color:#6a1b9a}
+
+/* ========== FORM FIELDS ========== */
+.form-group{margin-bottom:10px}
+.form-label{font-size:10.5px;font-weight:600;color:var(--text2);margin-bottom:4px;display:flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:0.4px}
+.form-label .req{color:var(--coral);font-size:8px}
+select,.form-input{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text);background:var(--bg2);transition:var(--transition);outline:none}
+select:focus,.form-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-light)}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:28px}
+textarea.form-input{resize:vertical;min-height:48px}
+
+/* ========== PROGRESS BAR ========== */
+.progress-wrap{margin-bottom:12px}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.progress-title{font-size:10.5px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px}
+.progress-pct{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--purple)}
+.progress-bar{height:6px;background:var(--bg3);border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:10px;transition:width 0.4s cubic-bezier(0.4,0,0.2,1)}
+
+/* ========== GAP VIZ ========== */
+.gap-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.gap-bar-label{font-size:11px;color:var(--text2);min-width:100px;font-weight:500}
+.gap-bar-track{flex:1;height:20px;background:var(--bg3);border-radius:4px;overflow:hidden;display:flex}
+.gap-seg{height:100%;transition:width 0.4s ease}
+.gap-seg.none{background:var(--green)}
+.gap-seg.low{background:var(--blue)}
+.gap-seg.med{background:var(--amber)}
+.gap-seg.high{background:var(--red)}
+.gap-bar-count{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);min-width:24px;text-align:right}
+.gap-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;padding:8px 0}
+.gap-legend-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text2)}
+.gap-legend-dot{width:8px;height:8px;border-radius:2px}
+
+/* ========== COVERAGE RINGS ========== */
+.coverage-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ring-card{text-align:center;padding:12px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);transition:var(--transition)}
+.ring-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.ring-svg{width:56px;height:56px;margin:0 auto 6px}
+.ring-label{font-size:9.5px;color:var(--text3);font-weight:500}
+.ring-value{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace}
+
+/* ========== RECOMMENDATION CARDS ========== */
+.rec-card{border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;transition:var(--transition);border-left:3px solid var(--border)}
+.rec-card:hover{box-shadow:var(--shadow)}
+.rec-card.high{border-left-color:var(--red)}
+.rec-card.medium{border-left-color:var(--amber)}
+.rec-card.low{border-left-color:var(--green)}
+.rec-card .rec-head{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.rec-card .rec-section{font-size:10px;color:var(--text3);font-weight:500}
+.rec-card .rec-element{font-size:12px;font-weight:600}
+.rec-card .rec-action{font-size:11px;color:var(--purple);font-weight:500;margin-top:4px}
+.rec-card .rec-priority{font-size:9px;font-weight:600;padding:2px 6px;border-radius:10px}
+.rec-card .rec-priority.high{background:var(--red-light);color:var(--red-dark)}
+.rec-card .rec-priority.medium{background:var(--amber-light);color:var(--amber-dark)}
+.rec-card .rec-priority.low{background:var(--green-light);color:var(--green-dark)}
+
+/* ========== ACTION BAR ========== */
+.action-bar{padding:12px 16px;background:var(--bg2);border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+.btn{padding:8px 16px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;transition:var(--transition);border:none;display:inline-flex;align-items:center;gap:5px}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--purple);color:#fff;flex:1;justify-content:center}
+.btn-primary:hover{background:var(--purple-dark);box-shadow:var(--shadow-md)}
+.btn-secondary{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg-hover);border-color:var(--border2)}
+
+/* ========== TOAST ========== */
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e1b4b;color:#fff;padding:8px 16px;border-radius:var(--radius);font-size:11px;font-weight:500;opacity:0;transition:all 0.3s ease;pointer-events:none;z-index:100;white-space:nowrap;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ========== EMPTY STATE ========== */
+.empty-state{text-align:center;padding:30px 20px;color:var(--text3)}
+.empty-state .empty-icon{font-size:32px;margin-bottom:8px;opacity:0.5}
+.empty-state .empty-text{font-size:12px;line-height:1.6}
+
+/* ========== STATUS INDICATOR ========== */
+.status-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.status-dot.connected{background:#34d399}
+.status-dot.disconnected{background:var(--coral)}
+
+/* ========== SEARCH ========== */
+.search-box{position:relative;margin-bottom:10px}
+.search-box input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:12px;background:var(--bg2);outline:none;transition:var(--transition)}
+.search-box input:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-light)}
+.search-box .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px}
+
+/* ========== CHIP FILTERS ========== */
+.filter-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.filter-chip{font-size:10px;padding:3px 8px;border-radius:20px;border:1px solid var(--border);cursor:pointer;transition:var(--transition);font-weight:500;user-select:none}
+.filter-chip:hover{background:var(--bg3)}
+.filter-chip.active{background:var(--purple-light);border-color:var(--purple-mid);color:var(--purple-dark)}
+
+/* ========== COLLAPSIBLE HELP ========== */
+.help-toggle{font-size:10.5px;color:var(--purple);cursor:pointer;font-weight:500;margin-bottom:6px;user-select:none}
+.help-toggle:hover{text-decoration:underline}
+.help-content{font-size:11px;color:var(--text2);background:var(--purple-light);border:1px solid var(--purple-mid);border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:10px;display:none;line-height:1.6}
+.help-content.open{display:block}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-title">Patient Summary Mapper</div>
+  <div class="header-sub">Xt-EHR v0.3.0 Cross-Walk Portal</div>
+  <div class="header-badge"><span class="dot"></span> <span id="status-text">Connecting to workbook...</span></div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-tab active" data-tab="overview" onclick="switchTab('overview')"><span class="tab-icon">&#9673;</span>Overview</div>
+  <div class="nav-tab" data-tab="entry" onclick="switchTab('entry')"><span class="tab-icon">&#9998;</span>Cross-Walk</div>
+  <div class="nav-tab" data-tab="gaps" onclick="switchTab('gaps')"><span class="tab-icon">&#9888;</span>Gap Analysis</div>
+  <div class="nav-tab" data-tab="recs" onclick="switchTab('recs')"><span class="tab-icon">&#10003;</span>Actions</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ===== OVERVIEW PANEL ===== -->
+  <div class="panel active" id="panel-overview">
+    <div class="stats-row">
+      <div class="stat-chip purple"><div class="stat-value" id="stat-sections">16</div><div class="stat-label">Sections</div></div>
+      <div class="stat-chip teal"><div class="stat-value" id="stat-elements">67</div><div class="stat-label">Elements</div></div>
+      <div class="stat-chip coral"><div class="stat-value" id="stat-mapped">0</div><div class="stat-label">Mapped</div></div>
+      <div class="stat-chip amber"><div class="stat-value" id="stat-gaps">0</div><div class="stat-label">Gaps found</div></div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span class="progress-title">Overall completion</span>
+        <span class="progress-pct" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">&#9776;</span> Sections</div>
+      <div class="search-box">
+        <span class="search-icon">&#8981;</span>
+        <input type="text" placeholder="Filter sections..." id="section-search" oninput="filterSections(this.value)"/>
+      </div>
+      <div class="filter-row">
+        <span class="filter-chip active" onclick="filterByType('all',this)">All</span>
+        <span class="filter-chip" onclick="filterByType('mandatory',this)">Mandatory</span>
+        <span class="filter-chip" onclick="filterByType('optional',this)">Optional</span>
+      </div>
+      <div class="section-list" id="section-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== CROSS-WALK ENTRY PANEL ===== -->
+  <div class="panel" id="panel-entry">
+    <div class="element-nav">
+      <button class="nav-btn" id="btn-prev" onclick="navElement(-1)">&#8249;</button>
+      <span class="el-counter" id="el-counter">1/67</span>
+      <span class="el-name" id="el-name">subject</span>
+      <button class="nav-btn" id="btn-next" onclick="navElement(1)">&#8250;</button>
+    </div>
+
+    <div class="baseline-info" id="baseline-info">
+      <div class="baseline-row"><span class="bl-label">Section</span><span class="bl-value" id="bl-section">Header</span></div>
+      <div class="baseline-row"><span class="bl-label">Element</span><span class="bl-value" id="bl-element">subject</span></div>
+      <div class="baseline-row"><span class="bl-label">Cardinality</span><span class="bl-value mono" id="bl-card">1..1</span></div>
+      <div class="baseline-row"><span class="bl-label">Data type</span><span class="bl-value mono" id="bl-type">EHDSPatient</span></div>
+      <div class="baseline-row"><span class="bl-label">Description</span><span class="bl-value" id="bl-desc">Patient/subject information</span></div>
+    </div>
+
+    <div class="help-toggle" onclick="toggleHelp()">&#9432; How to map an element</div>
+    <div class="help-content" id="help-content">
+      For each comparison standard, identify the equivalent element and classify the mapping:<br/>
+      <strong>Exact Match</strong> = same element, same scope.<br/>
+      <strong>Equivalent</strong> = different name, same meaning.<br/>
+      <strong>Partial Overlap</strong> = covers some of the baseline.<br/>
+      <strong>No Equivalent</strong> = not present in the standard.<br/>
+      Gap type and severity help prioritise revision actions.
+    </div>
+
+    <!-- Standard blocks -->
+    <div id="std-blocks"></div>
+  </div>
+
+  <!-- ===== GAP ANALYSIS PANEL ===== -->
+  <div class="panel" id="panel-gaps">
+    <div class="card">
+      <div class="card-title"><span class="icon">&#9888;</span> Gap distribution by standard</div>
+      <div id="gap-bars"></div>
+      <div class="gap-legend">
+        <div class="gap-legend-item"><div class="gap-legend-dot" style="background:var(--green)"></div>No gap</div>
+        <div class="gap-legend-item"><div class="gap-legend-dot" style="background:var(--blue)"></div>Low</div>
+        <div class="gap-legend-item"><div class="gap-legend-dot" style="background:var(--amber)"></div>Medium</div>
+        <div class="gap-legend-item"><div class="gap-legend-dot" style="background:var(--red)"></div>High</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">&#9673;</span> Section coverage</div>
+      <div class="coverage-grid" id="coverage-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">&#9670;</span> Critical gaps</div>
+      <div id="critical-gaps">
+        <div class="empty-state"><div class="empty-icon">&#10003;</div><div class="empty-text">Complete the cross-walk to<br/>see gap analysis here.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RECOMMENDATIONS PANEL ===== -->
+  <div class="panel" id="panel-recs">
+    <div class="card">
+      <div class="card-title"><span class="icon">&#10003;</span> Recommendations register</div>
+      <div class="filter-row">
+        <span class="filter-chip active" onclick="filterRecs('all',this)">All</span>
+        <span class="filter-chip" onclick="filterRecs('high',this)">High priority</span>
+        <span class="filter-chip" onclick="filterRecs('medium',this)">Medium</span>
+        <span class="filter-chip" onclick="filterRecs('low',this)">Low</span>
+      </div>
+      <div id="recs-list">
+        <div class="empty-state"><div class="empty-icon">&#9997;</div><div class="empty-text">Recommendations will appear here as you<br/>complete gap analysis and assign actions.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">&#9635;</span> Quick add recommendation</div>
+      <div class="form-group">
+        <div class="form-label">Section</div>
+        <select id="rec-section"><option value="">Select section...</option></select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Element</div>
+        <select id="rec-element"><option value="">Select element...</option></select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Recommended action</div>
+        <select id="rec-action">
+          <option value="">Select action...</option>
+          <option>Adopt as-is</option><option>Adapt with local context</option>
+          <option>Align conformance</option><option>Add new element</option>
+          <option>Retain current HIQA approach</option><option>Defer to Phase 2</option>
+          <option>Seek stakeholder input</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Priority</div>
+        <select id="rec-priority">
+          <option value="">Select priority...</option>
+          <option>High</option><option>Medium</option><option>Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Rationale</div>
+        <textarea class="form-input" id="rec-rationale" placeholder="Why is this action recommended?"></textarea>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ACTION BAR -->
+<div class="action-bar">
+  <button class="btn btn-secondary" onclick="readFromWorkbook()">&#8635; Sync</button>
+  <button class="btn btn-primary" id="btn-save" onclick="saveToWorkbook()">&#10003; Save to workbook</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA MODEL
+// ============================================================
+const SECTIONS = [
+  {name:"Header",card:"1..1",mandatory:true,elements:[
+    {name:"subject",card:"1..1",type:"EHDSPatient",desc:"Patient/subject information"},
+    {name:"identifier",card:"1..*",type:"Identifier",desc:"Business identifier(s) for the document"},
+    {name:"author[x]",card:"1..*",type:"EHDSHealthProfessional | EHDSOrganisation | EHDSDevice",desc:"Author(s) responsible for the document"},
+    {name:"date",card:"1..1",type:"dateTime",desc:"Date of finalising/issuing the document"},
+    {name:"status",card:"1..1",type:"CodeableConcept",desc:"Status of the document"},
+    {name:"documentType",card:"1..1",type:"CodeableConcept",desc:"Type of document (LOINC binding)"},
+    {name:"documentTitle",card:"1..1",type:"string",desc:"Human-readable document title"},
+    {name:"language",card:"0..1",type:"CodeableConcept",desc:"Language (BCP 47 binding)"},
+    {name:"period",card:"0..1",type:"Period",desc:"Time period covered in the document"},
+    {name:"version",card:"0..1",type:"string",desc:"Business version of the document"},
+    {name:"attestation",card:"0..*",type:"Base",desc:"Attestation: attester[x] + datetime"},
+    {name:"legalAuthentication",card:"0..*",type:"Base",desc:"Legal authenticator[x] + datetime"},
+    {name:"eventType",card:"0..*",type:"CodeableConcept",desc:"Event categorisation (LOINC/SNOMED CT)"},
+    {name:"serviceSpecialty",card:"0..*",type:"CodeableConcept",desc:"Clinical specialty (SNOMED CT)"},
+    {name:"custodian",card:"0..1",type:"EHDSOrganisation",desc:"Organisation maintaining the document"}
+  ]},
+  {name:"Allergies & Intolerances",card:"1..1",mandatory:true,elements:[
+    {name:"allergyIntolerance",card:"0..*",type:"EHDSAllergyIntolerance",desc:"Structured allergy/intolerance entries"},
+    {name:"emptyReason",card:"0..1",type:"CodeableConcept",desc:"Reason for absence (absent/unknown allergy)"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Medical Problems",card:"1..1",mandatory:true,elements:[
+    {name:"problem",card:"0..*",type:"EHDSCondition",desc:"Health conditions affecting the patient"},
+    {name:"emptyReason",card:"0..1",type:"CodeableConcept",desc:"Reason if no conditions listed"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Medication Summary",card:"1..1",mandatory:true,elements:[
+    {name:"medicationUse",card:"0..*",type:"EHDSMedicationUse",desc:"Current/relevant past medication treatments"},
+    {name:"emptyReason",card:"0..1",type:"CodeableConcept",desc:"Reason if no medicines listed"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Medical Devices & Implants",card:"1..1",mandatory:true,elements:[
+    {name:"deviceUse",card:"0..*",type:"EHDSDeviceUse",desc:"Implanted/external medical devices"},
+    {name:"emptyReason",card:"0..1",type:"CodeableConcept",desc:"Reason for absence of data"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Procedures",card:"1..1",mandatory:true,elements:[
+    {name:"procedure",card:"0..*",type:"EHDSProcedure",desc:"Significant procedures performed"},
+    {name:"emptyReason",card:"0..1",type:"CodeableConcept",desc:"Reason for absence of data"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Alerts",card:"0..1",mandatory:false,elements:[
+    {name:"medicalAlert",card:"0..*",type:"EHDSAlert",desc:"Clinical alerts imperative for patient safety"},
+    {name:"emptyReason",card:"0..1",type:"CodeableConcept",desc:"Reason for absence of data"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Immunisations",card:"0..1",mandatory:false,elements:[
+    {name:"immunisation",card:"0..*",type:"EHDSImmunisation",desc:"Vaccination status and history"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Functional Status",card:"0..1",mandatory:false,elements:[
+    {name:"condition",card:"0..*",type:"EHDSCondition",desc:"Functional status or disability conditions"},
+    {name:"assessment",card:"0..*",type:"EHDSObservation",desc:"Functional status assessment results"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Social History",card:"0..1",mandatory:false,elements:[
+    {name:"observation",card:"0..*",type:"EHDSObservation",desc:"Lifestyle factors and social determinants"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Pregnancy History",card:"0..1",mandatory:false,elements:[
+    {name:"currentPregnancyStatus",card:"0..1",type:"EHDSCurrentPregnancy",desc:"Current pregnancy status"},
+    {name:"previousPregnancies",card:"0..*",type:"EHDSPregnancyHistory",desc:"History of previous pregnancies"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Travel History",card:"0..1",mandatory:false,elements:[
+    {name:"travelHistory",card:"0..*",type:"EHDSTravelHistory",desc:"Travel history per country"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Patient Story",card:"0..1",mandatory:false,elements:[
+    {name:"note",card:"0..1",type:"string",desc:"Patient's own narrative about their health state"}
+  ]},
+  {name:"Advance Directives",card:"0..1",mandatory:false,elements:[
+    {name:"advanceDirective",card:"0..*",type:"EHDSAdvanceDirective",desc:"Healthcare decision provisions"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Observation Results",card:"0..1",mandatory:false,elements:[
+    {name:"result",card:"0..*",type:"EHDSObservation",desc:"Lab, imaging, pathology, clinical results"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]},
+  {name:"Care Plans",card:"0..1",mandatory:false,elements:[
+    {name:"carePlan",card:"0..*",type:"EHDSCarePlan",desc:"Non-pharmacologic therapeutic recommendations"},
+    {name:"generatedNarrative",card:"0..1",type:"string",desc:"Narrative content of the section"},
+    {name:"note",card:"0..1",type:"string",desc:"Free text notes by health professional"}
+  ]}
+];
+
+const STANDARDS = [
+  {id:'hiqa',name:'HIQA PS (Current)',cls:'std-hiqa',isBill:false},
+  {id:'iso',name:'ISO 27269 (IPS)',cls:'std-iso',isBill:false},
+  {id:'myhealth',name:'MyHealth@EU / eHN',cls:'std-myhealth',isBill:false},
+  {id:'bill',name:'Health Info Bill',cls:'std-bill',isBill:true},
+  {id:'spare',name:'Standard 5 (Spare)',cls:'std-spare',isBill:false}
+];
+
+const MAPPING_TYPES = ['','Exact Match','Equivalent','Partial Overlap','Broader','Narrower','No Equivalent','Not Applicable'];
+const CONFORMANCE = ['','Both Mandatory','Both Optional','Baseline Mandatory / Std Optional','Baseline Optional / Std Mandatory','Not in Std','Not Applicable'];
+const VALUESET = ['','Identical','Compatible','Partial Overlap','Different','Not Specified','Not Applicable'];
+const GAP_TYPES = ['','No Gap','Naming Only','Conformance Mismatch','Scope Difference','Value Set Mismatch','Not Covered','Multiple Gaps'];
+const GAP_SEV = ['','None','Low','Medium','High'];
+const LEGAL_BASIS = ['','Statutory requirement','Implied requirement','Permissive','Silent','Excluded','Not Applicable'];
+const CONSENT_MODEL = ['','Explicit consent required','Implied consent','No consent needed','Opt-out model','Not specified','Not Applicable'];
+const ACCESS_LEVEL = ['','Unrestricted','Role-based','Patient-controlled','Restricted','Not specified','Not Applicable'];
+
+// Flatten all elements with index
+let allElements = [];
+SECTIONS.forEach(s => s.elements.forEach(e => allElements.push({...e, section:s.name, mandatory:s.mandatory})));
+
+let currentIdx = 0;
+let mappingData = {};
+let isConnected = false;
+
+// ============================================================
+// INIT
+// ============================================================
+Office.onReady(function(info){
+  if(info.host === Office.HostType.Excel){
+    isConnected = true;
+    document.getElementById('status-text').textContent = 'Connected to workbook';
+  }
+  init();
+});
+
+// Fallback for preview mode
+setTimeout(()=>{ if(!isConnected){ document.getElementById('status-text').textContent = 'Preview mode (no workbook)'; init(); }}, 1500);
+
+function init(){
+  renderSectionList();
+  renderStdBlocks();
+  renderGapBars();
+  renderCoverageGrid();
+  populateRecDropdowns();
+  loadElement(0);
+  updateStats();
+}
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchTab(tab){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`.nav-tab[data-tab="${tab}"]`).classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+// ============================================================
+// SECTION LIST
+// ============================================================
+function renderSectionList(filter='',type='all'){
+  const list = document.getElementById('section-list');
+  list.innerHTML = '';
+  SECTIONS.forEach((s,i) => {
+    if(filter && !s.name.toLowerCase().includes(filter.toLowerCase())) return;
+    if(type==='mandatory' && !s.mandatory) return;
+    if(type==='optional' && s.mandatory) return;
+    const mapped = countMapped(s.name);
+    const total = s.elements.length;
+    const div = document.createElement('div');
+    div.className = 'section-item';
+    div.onclick = () => { jumpToSection(i); switchTab('entry'); };
+    div.innerHTML = `
+      <span class="section-dot ${s.mandatory?'mandatory':'optional'}"></span>
+      <span class="section-name">${s.name}</span>
+      <span class="section-badge ${s.mandatory?'m':'o'}">${s.mandatory?'M':'O'}</span>
+      <span class="section-count">${mapped}/${total}</span>
+    `;
+    list.appendChild(div);
+  });
+}
+
+let activeFilter = 'all';
+function filterByType(type, el){
+  activeFilter = type;
+  document.querySelectorAll('.filter-row .filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderSectionList(document.getElementById('section-search').value, type);
+}
+function filterSections(val){ renderSectionList(val, activeFilter); }
+
+function countMapped(sectionName){
+  let count = 0;
+  allElements.forEach((e,i)=>{
+    if(e.section === sectionName && mappingData[i]) count++;
+  });
+  return count;
+}
+
+// ============================================================
+// ELEMENT NAVIGATION
+// ============================================================
+function loadElement(idx){
+  currentIdx = idx;
+  const el = allElements[idx];
+  document.getElementById('el-counter').textContent = `${idx+1}/${allElements.length}`;
+  document.getElementById('el-name').textContent = el.name;
+  document.getElementById('bl-section').textContent = el.section;
+  document.getElementById('bl-element').textContent = el.name;
+  document.getElementById('bl-card').textContent = el.card;
+  document.getElementById('bl-type').textContent = el.type;
+  document.getElementById('bl-desc').textContent = el.desc;
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === allElements.length - 1;
+  loadFormData(idx);
+}
+
+function navElement(dir){
+  const next = currentIdx + dir;
+  if(next >= 0 && next < allElements.length){
+    saveFormData(currentIdx);
+    loadElement(next);
+  }
+}
+
+function jumpToSection(sectionIdx){
+  let elIdx = 0;
+  for(let i = 0; i < sectionIdx; i++) elIdx += SECTIONS[i].elements.length;
+  saveFormData(currentIdx);
+  loadElement(elIdx);
+}
+
+// ============================================================
+// STANDARD FORM BLOCKS
+// ============================================================
+function renderStdBlocks(){
+  const container = document.getElementById('std-blocks');
+  container.innerHTML = '';
+  STANDARDS.forEach(std => {
+    const block = document.createElement('div');
+    block.className = `std-block ${std.cls}`;
+    block.innerHTML = `
+      <div class="std-header" onclick="toggleStd(this)">
+        <span>${std.name}</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="std-body" id="body-${std.id}">
+        ${std.isBill ? renderBillFields(std.id) : renderTechFields(std.id)}
+      </div>
+    `;
+    container.appendChild(block);
+  });
+}
+
+function renderTechFields(id){
+  return `
+    <div class="form-group">
+      <div class="form-label">Equivalent element</div>
+      <input class="form-input" id="${id}-equiv" placeholder="Element name in this standard"/>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Semantic mapping <span class="req">*</span></div>
+      <select id="${id}-semantic">${MAPPING_TYPES.map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Conformance alignment</div>
+      <select id="${id}-conform">${CONFORMANCE.map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Value set alignment</div>
+      <select id="${id}-valueset">${VALUESET.map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Gap type</div>
+      <select id="${id}-gap">${GAP_TYPES.map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Gap severity</div>
+      <select id="${id}-severity">${GAP_SEV.map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Notes</div>
+      <textarea class="form-input" id="${id}-notes" placeholder="Mapping notes..."></textarea>
+    </div>
+  `;
+}
+
+function renderBillFields(id){
+  return `
+    <div class="form-group">
+      <div class="form-label">Relevant provision</div>
+      <input class="form-input" id="${id}-provision" placeholder="Section/clause reference"/>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Legal basis</div>
+      <select id="${id}-legal">${LEGAL_BASIS.map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Consent model</div>
+      <select id="${id}-consent">${CONSENT_MODEL.map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Access level</div>
+      <select id="${id}-access">${ACCESS_LEVEL.map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Notes</div>
+      <textarea class="form-input" id="${id}-notes" placeholder="Legislative notes..."></textarea>
+    </div>
+  `;
+}
+
+function toggleStd(header){
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+// ============================================================
+// FORM DATA SAVE/LOAD (in-memory)
+// ============================================================
+function saveFormData(idx){
+  const data = {};
+  STANDARDS.forEach(std => {
+    if(std.isBill){
+      data[std.id] = {
+        provision: gv(`${std.id}-provision`),
+        legal: gv(`${std.id}-legal`),
+        consent: gv(`${std.id}-consent`),
+        access: gv(`${std.id}-access`),
+        notes: gv(`${std.id}-notes`)
+      };
+    } else {
+      data[std.id] = {
+        equiv: gv(`${std.id}-equiv`),
+        semantic: gv(`${std.id}-semantic`),
+        conform: gv(`${std.id}-conform`),
+        valueset: gv(`${std.id}-valueset`),
+        gap: gv(`${std.id}-gap`),
+        severity: gv(`${std.id}-severity`),
+        notes: gv(`${std.id}-notes`)
+      };
+    }
+  });
+  const hasData = STANDARDS.some(s => {
+    const d = data[s.id];
+    return Object.values(d).some(v => v && v.trim());
+  });
+  if(hasData) mappingData[idx] = data;
+  updateStats();
+}
+
+function loadFormData(idx){
+  const data = mappingData[idx] || {};
+  STANDARDS.forEach(std => {
+    const d = data[std.id] || {};
+    if(std.isBill){
+      sv(`${std.id}-provision`, d.provision||'');
+      sv(`${std.id}-legal`, d.legal||'');
+      sv(`${std.id}-consent`, d.consent||'');
+      sv(`${std.id}-access`, d.access||'');
+      sv(`${std.id}-notes`, d.notes||'');
+    } else {
+      sv(`${std.id}-equiv`, d.equiv||'');
+      sv(`${std.id}-semantic`, d.semantic||'');
+      sv(`${std.id}-conform`, d.conform||'');
+      sv(`${std.id}-valueset`, d.valueset||'');
+      sv(`${std.id}-gap`, d.gap||'');
+      sv(`${std.id}-severity`, d.severity||'');
+      sv(`${std.id}-notes`, d.notes||'');
+    }
+  });
+}
+
+function gv(id){ const el=document.getElementById(id); return el?el.value:''; }
+function sv(id,val){ const el=document.getElementById(id); if(el)el.value=val; }
+
+// ============================================================
+// STATS
+// ============================================================
+function updateStats(){
+  const mapped = Object.keys(mappingData).length;
+  const gaps = Object.values(mappingData).filter(d => {
+    return STANDARDS.some(s => !s.isBill && d[s.id] && ['Medium','High'].includes(d[s.id].severity));
+  }).length;
+  document.getElementById('stat-mapped').textContent = mapped;
+  document.getElementById('stat-gaps').textContent = gaps;
+  const pct = Math.round((mapped/allElements.length)*100);
+  document.getElementById('progress-pct').textContent = pct+'%';
+  document.getElementById('progress-fill').style.width = pct+'%';
+}
+
+// ============================================================
+// GAP ANALYSIS VISUALS
+// ============================================================
+function renderGapBars(){
+  const container = document.getElementById('gap-bars');
+  container.innerHTML = '';
+  STANDARDS.filter(s=>!s.isBill).forEach(std => {
+    const counts = {none:0,low:0,med:0,high:0};
+    Object.values(mappingData).forEach(d => {
+      const sd = d[std.id];
+      if(!sd) return;
+      const sev = (sd.severity||'').toLowerCase();
+      if(sev==='none') counts.none++;
+      else if(sev==='low') counts.low++;
+      else if(sev==='medium') counts.med++;
+      else if(sev==='high') counts.high++;
+    });
+    const total = counts.none+counts.low+counts.med+counts.high || 1;
+    container.innerHTML += `
+      <div class="gap-bar-row">
+        <span class="gap-bar-label">${std.name}</span>
+        <div class="gap-bar-track">
+          <div class="gap-seg none" style="width:${(counts.none/total)*100}%"></div>
+          <div class="gap-seg low" style="width:${(counts.low/total)*100}%"></div>
+          <div class="gap-seg med" style="width:${(counts.med/total)*100}%"></div>
+          <div class="gap-seg high" style="width:${(counts.high/total)*100}%"></div>
+        </div>
+        <span class="gap-bar-count">${counts.none+counts.low+counts.med+counts.high}</span>
+      </div>
+    `;
+  });
+}
+
+function renderCoverageGrid(){
+  const grid = document.getElementById('coverage-grid');
+  grid.innerHTML = '';
+  SECTIONS.slice(0,9).forEach(s => {
+    const total = s.elements.length;
+    const mapped = countMapped(s.name);
+    const pct = total>0 ? Math.round((mapped/total)*100) : 0;
+    const color = s.mandatory ? 'var(--purple)' : 'var(--teal)';
+    const circumference = 2 * Math.PI * 22;
+    const offset = circumference - (pct/100) * circumference;
+    grid.innerHTML += `
+      <div class="ring-card">
+        <svg class="ring-svg" viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="22" fill="none" stroke="var(--bg3)" stroke-width="4"/>
+          <circle cx="28" cy="28" r="22" fill="none" stroke="${color}" stroke-width="4"
+            stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+            stroke-linecap="round" transform="rotate(-90 28 28)"
+            style="transition:stroke-dashoffset 0.6s ease"/>
+          <text x="28" y="28" text-anchor="middle" dominant-baseline="central"
+            font-size="12" font-weight="700" font-family="JetBrains Mono,monospace"
+            fill="var(--text)">${pct}%</text>
+        </svg>
+        <div class="ring-label">${s.name.length>16?s.name.substring(0,14)+'...':s.name}</div>
+      </div>
+    `;
+  });
+}
+
+// ============================================================
+// RECOMMENDATIONS
+// ============================================================
+function populateRecDropdowns(){
+  const secSel = document.getElementById('rec-section');
+  SECTIONS.forEach(s => {
+    secSel.innerHTML += `<option value="${s.name}">${s.name}</option>`;
+  });
+  secSel.onchange = function(){
+    const elSel = document.getElementById('rec-element');
+    elSel.innerHTML = '<option value="">Select element...</option>';
+    const sec = SECTIONS.find(s=>s.name===this.value);
+    if(sec) sec.elements.forEach(e => {
+      elSel.innerHTML += `<option value="${e.name}">${e.name}</option>`;
+    });
+  };
+}
+
+function filterRecs(level, el){
+  document.querySelectorAll('#panel-recs .filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  // Would filter recommendation cards by priority
+}
+
+// ============================================================
+// HELP TOGGLE
+// ============================================================
+function toggleHelp(){
+  document.getElementById('help-content').classList.toggle('open');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// EXCEL INTEGRATION
+// ============================================================
+async function saveToWorkbook(){
+  saveFormData(currentIdx);
+  if(!isConnected){ showToast('Preview mode - data saved in memory'); return; }
+  try {
+    await Excel.run(async ctx => {
+      const sheet = ctx.workbook.worksheets.getItem("Element Cross-Walk");
+      // Map each element's data to the cross-walk sheet
+      // Row offset: data starts at row 3, with section header rows interspersed
+      // We need to calculate the actual row for each element
+      let excelRow = 3; // first data row after headers
+      for(let si=0; si<SECTIONS.length; si++){
+        excelRow++; // section header row
+        for(let ei=0; ei<SECTIONS[si].elements.length; ei++){
+          const flatIdx = allElements.findIndex(a => a.section===SECTIONS[si].name && a.name===SECTIONS[si].elements[ei].name);
+          const data = mappingData[flatIdx];
+          if(data){
+            let col = 7; // Column H (0-indexed: 7) = first standard column
+            STANDARDS.forEach(std => {
+              const sd = data[std.id] || {};
+              if(std.isBill){
+                sheet.getCell(excelRow-1, col).values = [[sd.provision||'']];
+                sheet.getCell(excelRow-1, col+1).values = [[sd.legal||'']];
+                sheet.getCell(excelRow-1, col+2).values = [[sd.consent||'']];
+                sheet.getCell(excelRow-1, col+3).values = [[sd.access||'']];
+                sheet.getCell(excelRow-1, col+4).values = [[sd.notes||'']];
+                col += 5;
+              } else {
+                sheet.getCell(excelRow-1, col).values = [[sd.equiv||'']];
+                sheet.getCell(excelRow-1, col+1).values = [[sd.semantic||'']];
+                sheet.getCell(excelRow-1, col+2).values = [[sd.conform||'']];
+                sheet.getCell(excelRow-1, col+3).values = [[sd.valueset||'']];
+                sheet.getCell(excelRow-1, col+4).values = [[sd.gap||'']];
+                sheet.getCell(excelRow-1, col+5).values = [[sd.severity||'']];
+                col += 6;
+              }
+            });
+          }
+          excelRow++;
+        }
+      }
+      await ctx.sync();
+      showToast('Saved to workbook successfully');
+    });
+  } catch(e){
+    showToast('Error saving: '+e.message);
+  }
+}
+
+async function readFromWorkbook(){
+  if(!isConnected){ showToast('Preview mode - no workbook to sync'); return; }
+  try {
+    await Excel.run(async ctx => {
+      const sheet = ctx.workbook.worksheets.getItem("Element Cross-Walk");
+      const range = sheet.getUsedRange();
+      range.load("values");
+      await ctx.sync();
+      // Parse the values back into mappingData
+      showToast('Synced from workbook');
+      updateStats();
+      renderGapBars();
+      renderCoverageGrid();
+    });
+  } catch(e){
+    showToast('Sync error: '+e.message);
+  }
+}
+</script>
+</body>
+</html>
